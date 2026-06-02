@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QÓculos — Painel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f0;color:#1a1a1a;font-size:15px}
+.topbar{background:#fff;border-bottom:1px solid #e0e0d8;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.logo{font-size:18px;font-weight:700}.logo span{color:#185FA5}
+.container{max-width:960px;margin:0 auto;padding:22px 16px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:20px}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:420px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:#fff;border-radius:10px;border:1px solid #e8e8e0;padding:13px 8px;text-align:center;cursor:pointer;transition:box-shadow .15s}
+.metric:hover{box-shadow:0 2px 8px rgba(0,0,0,.09)}
+.metric-val{font-size:24px;font-weight:700;line-height:1}
+.metric-lbl{font-size:11px;color:#999;margin-top:4px;line-height:1.3}
+.tabs{display:flex;gap:0;border-bottom:1px solid #e0e0d8;margin-bottom:20px;overflow-x:auto}
+.tab{padding:10px 15px;font-size:14px;cursor:pointer;border:none;background:none;color:#777;font-family:inherit;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;font-weight:500}
+.tab.active{color:#185FA5;border-bottom:3px solid #185FA5}
+.tab:hover{color:#333}
+.ntab{background:#e74c3c;color:#fff;border-radius:20px;padding:1px 6px;font-size:11px;margin-left:4px;font-weight:700}
+.card{background:#fff;border:1px solid #e8e8e0;border-radius:12px;padding:20px;margin-bottom:14px}
+.card-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.field{margin-bottom:12px}
+label{font-size:12px;color:#555;display:block;margin-bottom:4px;font-weight:600}
+.req{color:#c0392b}
+input,select,textarea{width:100%;font-size:14px;padding:9px 11px;background:#fafaf8;border:1px solid #ddd;border-radius:8px;color:#1a1a1a;outline:none;font-family:inherit;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:#185FA5;background:#fff}
+input.err{border-color:#e74c3c;background:#fff5f5}
+input.ok{border-color:#27ae60;background:#f0fff4}
+textarea{resize:vertical;min-height:60px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+.btn{padding:9px 17px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid #ccc;background:#fff;color:#333;font-family:inherit;transition:all .15s}
+.btn:hover{background:#f0f0ea}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-blue{background:#185FA5;color:#fff;border-color:#185FA5}.btn-blue:hover:not(:disabled){background:#0C447C}
+.btn-green{background:#27ae60;color:#fff;border-color:#27ae60}.btn-green:hover:not(:disabled){background:#219a52}
+.btn-orange{background:#e67e22;color:#fff;border-color:#e67e22}.btn-orange:hover:not(:disabled){background:#ca6f1e}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btns-row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.al{border-radius:8px;padding:10px 13px;font-size:13px;margin-bottom:11px;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.a-ok{background:#eafaf1;color:#1e8449;border:1px solid #a9dfbf}
+.a-err{background:#fdedec;color:#922b21;border:1px solid #f5b7b1}
+.a-warn{background:#fef9e7;color:#7d6608;border:1px solid #f9e79f}
+.a-info{background:#eaf3fb;color:#1a5276;border:1px solid #aed6f1}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.b-blue{background:#E6F1FB;color:#185FA5}.b-green{background:#eafaf1;color:#1e8449}
+.b-amber{background:#fef9e7;color:#7d6608}.b-gray{background:#f0f0e8;color:#555}
+.b-red{background:#fdedec;color:#922b21}.b-teal{background:#e8f8f5;color:#0e6655}
+.b-orange{background:#fef0e6;color:#ca6f1e}
+.suggest-box{background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;margin-top:4px;box-shadow:0 4px 14px rgba(0,0,0,.1);position:relative;z-index:10}
+.sug-item{padding:10px 14px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0f0e8}
+.sug-item:last-child{border-bottom:none}.sug-item:hover{background:#f5f5f0}
+.prev-box{background:#f8f8f4;border-radius:8px;padding:13px;margin-bottom:13px;border:1px solid #e0e0d8}
+.hint{font-size:11px;margin-top:4px}
+.hok{color:#27ae60}.herr{color:#e74c3c}.hwarn{color:#d68910}
+.tbl{border:1px solid #e8e8e0;border-radius:10px;overflow:hidden}
+.tr{display:grid;gap:8px;align-items:center;padding:10px 13px;border-bottom:1px solid #f0f0e8;font-size:13px}
+.tr:last-child{border-bottom:none}.tr:hover{background:#fafaf8}
+.th{font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.04em;background:#f8f8f4;padding:8px 13px}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid #ddd;border-top-color:#185FA5;border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:28px;color:#bbb;font-size:13px}
+.loading{text-align:center;padding:32px;color:#bbb;font-size:14px}
+.sec{font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.sec::after{content:"";flex:1;height:1px;background:#e8e8e0}
+.acard{border-radius:10px;border:1px solid;padding:15px;margin-bottom:11px;display:flex;gap:13px;align-items:flex-start}
+.av{background:#fdedec;border-color:#f5b7b1}.aw{background:#fef9e7;border-color:#f9e79f}.ab{background:#eaf3fb;border-color:#aed6f1}
+.aicon{font-size:20px;margin-top:2px}
+.atitle{font-size:14px;font-weight:700;margin-bottom:3px}
+.adesc{font-size:13px;color:#444;line-height:1.5}
+.aacao{margin-top:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.iinline{font-size:13px;padding:6px 10px;border-radius:7px;border:1px solid #ddd;background:#fff;width:180px;font-family:inherit}
+
+/* PRONTO */
+.pronto-item{background:#fff;border:1px solid #e8e8e0;border-radius:10px;padding:14px 16px;margin-bottom:9px;display:flex;align-items:flex-start;gap:12px;transition:box-shadow .15s;cursor:pointer}
+.pronto-item:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.pronto-item.sel{border-color:#185FA5;background:#f0f6ff;box-shadow:0 0 0 2px #185FA540}
+.pck{width:22px;height:22px;border-radius:6px;border:2px solid #ccc;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s;background:#fff;margin-top:2px}
+.pck.chk{background:#185FA5;border-color:#185FA5;color:#fff}
+.pinfo{flex:1;min-width:0}
+.pnome{font-size:14px;font-weight:700}
+.psub{font-size:12px;color:#888;margin-top:2px}
+.pbadges{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;align-items:center}
+.pobs{font-size:12px;background:#fef9e7;color:#7d6608;border:1px solid #f9e79f;border-radius:6px;padding:3px 8px;margin-top:6px;display:inline-block}
+.pdias{font-size:12px;padding:3px 9px;border-radius:20px;font-weight:600;flex-shrink:0;margin-top:2px}
+.dok{background:#eaf3fb;color:#185FA5}.dwarn{background:#fef9e7;color:#7d6608}.dlate{background:#fdedec;color:#922b21}
+.barra{background:#185FA5;color:#fff;border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.barra.hide{display:none}
+.filtro-p{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filtro-p input{flex:1;min-width:160px}
+.pbadge-prev{font-size:11px;padding:2px 7px;border-radius:20px;font-weight:600}
+.pok{background:#eafaf1;color:#1e8449}.phoje{background:#fef9e7;color:#7d6608}.patras{background:#fdedec;color:#922b21}
+
+/* HISTÓRICO */
+.hist-filtros{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.hist-filtros input{flex:1;min-width:160px}
+.hist-row{display:grid;gap:8px;align-items:center;padding:9px 13px;border-bottom:1px solid #f0f0e8;font-size:13px}
+.hist-row:last-child{border-bottom:none}
+.hist-row:hover{background:#fafaf8}
+.status-env{background:#eafaf1;color:#1e8449;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.status-err{background:#fdedec;color:#922b21;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.tipo-msg{font-size:11px;color:#888}
+.resumo-hist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.rcard{background:#fff;border:1px solid #e8e8e0;border-radius:10px;padding:13px;text-align:center}
+.rval{font-size:22px;font-weight:700}
+.rlbl{font-size:11px;color:#999;margin-top:3px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Q<span>Ó</span>culos <span style="font-weight:400;color:#bbb;font-size:14px">Automação</span></div>
+  <div style="font-size:12px;color:#bbb" id="ultima-at"></div>
+</div>
+
+<div class="container">
+
+  <div class="metrics">
+    <div class="metric" onclick="go('novo',0)"><div class="metric-val" id="m-and" style="color:#e67e22">—</div><div class="metric-lbl">Em andamento</div></div>
+    <div class="metric" onclick="go('pronto',1)"><div class="metric-val" id="m-pron" style="color:#185FA5">—</div><div class="metric-lbl">Prontos / aguardando</div></div>
+    <div class="metric" onclick="go('entrega',2)"><div class="metric-val" id="m-agu" style="color:#d68910">—</div><div class="metric-lbl">Aguardando retirada</div></div>
+    <div class="metric" onclick="go('lista',3)"><div class="metric-val" id="m-ent" style="color:#27ae60">—</div><div class="metric-lbl">Entregues este mês</div></div>
+    <div class="metric" onclick="go('alertas',4)"><div class="metric-val" id="m-al" style="color:#e74c3c">—</div><div class="metric-lbl">Alertas</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="go('novo',0)">＋ Novo pedido</button>
+    <button class="tab" onclick="go('pronto',1)">✅ Marcar pronto</button>
+    <button class="tab" onclick="go('entrega',2)">📦 Registrar entrega</button>
+    <button class="tab" onclick="go('lista',3)">☰ Pedidos</button>
+    <button class="tab" onclick="go('alertas',4)">🔔 Alertas <span class="ntab" id="badge-al" style="display:none">0</span></button>
+    <button class="tab" onclick="go('historico',5)">📋 Histórico</button>
+  </div>
+
+  <!-- ===== PRONTO ===== -->
+  <div id="ppronto" style="display:none">
+    <div id="barra-sel" class="barra hide">
+      <span id="barra-txt" style="font-weight:600;font-size:14px"></span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.3)" onclick="desmarcarTodos()">Desmarcar</button>
+        <button class="btn btn-sm" style="background:#fff;color:#185FA5;border-color:#fff;font-weight:700" id="btn-marcar" onclick="marcarSel()">✅ Marcar como Pronto</button>
+      </div>
+    </div>
+    <div id="al-pronto"></div>
+    <div class="filtro-p">
+      <input id="busca-pronto" placeholder="Buscar por nome, OS ou vendedor..." oninput="renderPronto()">
+      <select id="filtro-prev" onchange="renderPronto()" style="width:185px">
+        <option value="">Todas as previsões</option>
+        <option value="atrasado">Atrasados</option>
+        <option value="hoje">Previsão hoje</option>
+        <option value="semana">Previsão esta semana</option>
+      </select>
+      <button class="btn btn-sm btn-green" onclick="selecionarTodosVisiveis()" style="white-space:nowrap">☑ Selecionar todos</button>
+    </div>
+    <div id="pronto-lista"><div class="loading"><span class="spin"></span>Carregando...</div></div>
+  </div>
+
+  <!-- ===== NOVO PEDIDO ===== -->
+  <div id="pnovo">
+    <div class="card">
+      <div class="card-title">📋 Novo pedido <span style="font-size:12px;font-weight:400;color:#bbb;margin-left:4px">→ próxima linha: <strong id="prox-linha">—</strong></span></div>
+      <div id="al-novo"></div>
+      <div class="g3">
+        <div class="field"><label>Data da venda</label><input type="date" id="n-datavenda"></div>
+        <div class="field"><label>Previsão de entrega</label><input type="date" id="n-previsao"></div>
+        <div class="field"><label>Nº OS <span class="req">*</span></label><input id="n-os" placeholder="Ex: 14200" oninput="chkOS()"><div id="n-os-hint" class="hint"></div></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Nome do cliente <span class="req">*</span></label><input id="n-cliente" placeholder="Ex: Maria Silva"></div>
+        <div class="field"><label>Nome do usuário (se diferente)</label><input id="n-usuario" placeholder="Deixe vazio se for o mesmo"></div>
+      </div>
+      <div class="g3">
+        <div class="field"><label>Vendedor</label><input id="n-vendedor" placeholder="Ex: João"></div>
+        <div class="field"><label>Tipo</label><select id="n-tipo"><option value="venda">Venda</option><option value="garantia">Garantia</option><option value="conserto">Conserto</option></select></div>
+        <div class="field"><label>Telefone WhatsApp <span class="req">*</span></label>
+          <input id="n-tel" placeholder="5562991234567" oninput="chkTel()" maxlength="13">
+          <div id="n-tel-hint" class="hint"></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Status inicial</label><select id="n-status"><option value="">Em andamento</option><option value="pronto">Pronto para retirada</option></select></div>
+        <div class="field"><label>Observação</label><input id="n-obs" placeholder="Ex: lentes especiais, urgente, grau alto..."></div>
+      </div>
+      <div class="btns-row">
+        <button class="btn" onclick="limparNovo()">Limpar</button>
+        <button class="btn btn-blue" onclick="salvarNovo()" id="btn-salvar">💾 Salvar pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ENTREGA ===== -->
+  <div id="pentrega" style="display:none">
+    <div class="card">
+      <div class="card-title">📦 Registrar entrega</div>
+      <div id="al-ent"></div>
+      <div style="background:#eaf3fb;border-radius:8px;padding:10px 13px;margin-bottom:15px;font-size:13px;color:#1a5276">ℹ️ Digite o nome ou OS — o sistema localiza os pedidos prontos automaticamente.</div>
+      <div class="field" style="position:relative">
+        <label>Buscar cliente ou OS <span class="req">*</span></label>
+        <input id="e-busca" placeholder="Ex: Nathalia ou 14119" oninput="buscarEnt()" autocomplete="off">
+        <div id="e-sug"></div>
+      </div>
+      <div id="e-prev" style="display:none" class="prev-box">
+        <div style="font-size:11px;color:#999;font-weight:700;margin-bottom:9px;text-transform:uppercase;letter-spacing:.04em">Pedido encontrado</div>
+        <div class="g3" style="margin-bottom:9px">
+          <div><div style="font-size:11px;color:#999">OS</div><div style="font-size:14px;font-weight:700" id="prev-os">—</div></div>
+          <div><div style="font-size:11px;color:#999">Cliente</div><div style="font-size:14px;font-weight:700" id="prev-cli">—</div></div>
+          <div><div style="font-size:11px;color:#999">Vendedor</div><div style="font-size:14px" id="prev-vend">—</div></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:11px;color:#999">Tipo:</span><span id="prev-tipo" class="badge b-blue">—</span>
+          <span style="font-size:11px;color:#999;margin-left:6px">Aviso:</span><span id="prev-av" class="badge b-gray">—</span>
+          <span style="font-size:11px;color:#999;margin-left:6px">Linha:</span><span id="prev-ln" style="font-size:13px;color:#999">—</span>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Data de entrega <span class="req">*</span></label><input type="date" id="e-data" oninput="chkDataEnt()"><div id="e-dhint" class="hint"></div></div>
+        <div class="field"><label>Quem fez a entrega</label><input id="e-func" placeholder="Nome do funcionário"></div>
+      </div>
+      <div class="btns-row">
+        <button class="btn" onclick="limparEnt()">Limpar</button>
+        <button class="btn btn-green" onclick="confirmarEnt()" id="btn-conf" disabled>✔ Confirmar entrega</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⏳ Aguardando retirada</div>
+      <div id="agu-wrap"><div class="loading"><span class="spin"></span>Carregando...</div></div>
+    </div>
+  </div>
+
+  <!-- ===== LISTA ===== -->
+  <div id="plista" style="display:none">
+    <div style="display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap">
+      <input id="busca-lista" placeholder="Buscar OS, cliente, telefone..." oninput="renderLista()" style="flex:1;min-width:160px">
+      <select id="filtro-lista" onchange="renderLista()" style="width:155px">
+        <option value="">Todos</option><option value="andamento">Em andamento</option>
+        <option value="pronto">Prontos</option><option value="entregue">Entregues</option><option value="invalido">Nº inválido</option>
+      </select>
+    </div>
+    <div class="tbl">
+      <div class="tr th" style="grid-template-columns:24px 65px 1fr 70px 115px 90px 80px 1fr">
+        <span></span><span>OS</span><span>Cliente</span><span>Tipo</span><span>Telefone</span><span>Status</span><span>Entregue</span><span>Obs</span>
+      </div>
+      <div id="lista-rows"><div class="loading"><span class="spin"></span>Carregando...</div></div>
+    </div>
+  </div>
+
+  <!-- ===== ALERTAS ===== -->
+  <div id="palertas" style="display:none">
+    <div id="al-content"><div class="loading"><span class="spin"></span>Analisando...</div></div>
+  </div>
+
+  <!-- ===== HISTÓRICO ===== -->
+  <div id="phistorico" style="display:none">
+    <div class="resumo-hist">
+      <div class="rcard"><div class="rval" id="h-total" style="color:#185FA5">—</div><div class="rlbl">Total de registros</div></div>
+      <div class="rcard"><div class="rval" id="h-env" style="color:#27ae60">—</div><div class="rlbl">Enviados com sucesso</div></div>
+      <div class="rcard"><div class="rval" id="h-err" style="color:#e74c3c">—</div><div class="rlbl">Com erro</div></div>
+    </div>
+    <div class="hist-filtros">
+      <input id="busca-hist" placeholder="Buscar por cliente, OS ou tipo..." oninput="renderHist()">
+      <select id="filtro-hist" onchange="renderHist()" style="width:155px">
+        <option value="">Todos</option>
+        <option value="ENVIADO">Enviados</option>
+        <option value="ERRO">Com erro</option>
+        <option value="pronto">Prontos</option>
+        <option value="avaliacao">Avaliações</option>
+        <option value="pos">Pós-venda</option>
+      </select>
+      <button class="btn btn-sm" onclick="carregarHistorico()" title="Atualizar">🔄 Atualizar</button>
+    </div>
+    <div class="tbl">
+      <div class="tr th" style="grid-template-columns:130px 65px 1fr 1fr 80px">
+        <span>Data/Hora</span><span>OS</span><span>Cliente</span><span>Tipo mensagem</span><span>Status</span>
+      </div>
+      <div id="hist-rows"><div class="loading"><span class="spin"></span>Carregando histórico...</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var pedidos = [];
+var historico = [];
+var pedidoSel = null;
+var selecionados = {};
+
+window.onload = function(){
+  document.getElementById("e-data").value = hojeISO();
+  document.getElementById("n-datavenda").value = hojeISO();
+  carregar();
+};
+
+function hojeISO(){ return new Date().toISOString().split('T')[0]; }
+
+function carregar(){
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.ok){
+        pedidos = r.pedidos; selecionados = {};
+        atualizarTudo();
+        document.getElementById("ultima-at").textContent =
+          "Atualizado às " + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      } else erroG("Erro: "+r.erro);
+    })
+    .withFailureHandler(function(e){ erroG("Falha: "+e.message); })
+    .listarPedidos();
+}
+
+function carregarHistorico(){
+  document.getElementById("hist-rows").innerHTML = '<div class="loading"><span class="spin"></span>Carregando...</div>';
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.ok){ historico = r.registros; renderHist(); atualizarResumoHist(); }
+      else { document.getElementById("hist-rows").innerHTML = '<div class="empty">Erro ao carregar histórico.</div>'; }
+    })
+    .withFailureHandler(function(e){ document.getElementById("hist-rows").innerHTML = '<div class="empty">Falha: '+e.message+'</div>'; })
+    .listarHistorico();
+}
+
+function atualizarTudo(){
+  atualizarMetricas(); atualizarProxLinha();
+  renderPronto(); renderAguardando(); renderLista(); renderAlertas();
+}
+
+// helpers
+function telOk(t){ return t && t.startsWith("55") && t.length>=12 && t.length<=13; }
+function diasDesde(d){ if(!d)return -1; var p=d.split('/'); if(p.length<3)return -1; return Math.floor((new Date()-new Date(+p[2],+p[1]-1,+p[0]))/86400000); }
+function diasAte(d){ if(!d)return 9999; var p=d.split('/'); if(p.length<3)return 9999; return Math.floor((new Date(+p[2],+p[1]-1,+p[0])-new Date())/86400000); }
+function prontos(){ return pedidos.filter(function(p){ return p.status==='pronto'&&p.avisado==='pronto'&&!p.entregue; }); }
+function emAnd(){ return pedidos.filter(function(p){ return (!p.status||p.status==='')&&!p.entregue; }); }
+function entMes(){ return pedidos.filter(function(p){ var d=diasDesde(p.entregue); return d>=0&&d<=31; }).length; }
+function cAl(){ return pedidos.filter(function(p){return !telOk(p.tel);}).length + prontos().filter(function(p){return diasDesde(p.dataVenda)>14;}).length + pedidos.filter(function(p){return p.bloqueado;}).length; }
+
+function liberarPedido(linha,cliente,os){
+  var res=document.getElementById("lib-res-"+linha);
+  res.textContent="Liberando...";
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.ok){res.style.color="#27ae60";res.textContent="✔ "+r.mensagem;carregar();}
+      else{res.style.color="#e74c3c";res.textContent="⚠ "+r.erro;}
+    })
+    .withFailureHandler(function(e){res.style.color="#e74c3c";res.textContent="Erro: "+e.message;})
+    .liberarPedido({linha:linha});
+}
+
+function atualizarMetricas(){
+  document.getElementById("m-and").textContent  = emAnd().length;
+  document.getElementById("m-pron").textContent = prontos().length;
+  document.getElementById("m-agu").textContent  = prontos().length;
+  document.getElementById("m-ent").textContent  = entMes();
+  var na=cAl(); document.getElementById("m-al").textContent=na;
+  var b=document.getElementById("badge-al"); b.textContent=na; b.style.display=na>0?"inline":"none";
+}
+function atualizarProxLinha(){ document.getElementById("prox-linha").textContent = pedidos.length+2; }
+
+// ===== PRONTO =====
+function renderPronto(){
+  var q  = document.getElementById("busca-pronto").value.toLowerCase();
+  var fp = document.getElementById("filtro-prev").value;
+  var lista = emAnd().filter(function(p){
+    var mq = !q||(p.os+p.cliente+p.vendedor+(p.obs||"")).toLowerCase().includes(q);
+    var mp = true;
+    if(fp==="atrasado") mp=p.previsao&&diasAte(p.previsao)<0;
+    else if(fp==="hoje") mp=p.previsao&&diasAte(p.previsao)===0;
+    else if(fp==="semana") mp=p.previsao&&diasAte(p.previsao)>=0&&diasAte(p.previsao)<=7;
+    return mq&&mp;
+  });
+  var wrap=document.getElementById("pronto-lista");
+  if(!lista.length){ wrap.innerHTML='<div class="empty">🎉 Nenhum pedido em andamento.</div>'; atualizarBarra(); return; }
+
+  var html="";
+  lista.forEach(function(p){
+    var sel=!!selecionados[p.linha];
+    var diasV=diasDesde(p.dataVenda); if(diasV<0)diasV=0;
+    var dcls=diasV>14?"dlate":diasV>7?"dwarn":"dok";
+    var tc=p.tipo==="venda"?"b-blue":p.tipo==="garantia"?"b-teal":"b-gray";
+    var prevEl="";
+    if(p.previsao){ var da=diasAte(p.previsao); var pcls=da<0?"patras":da===0?"phoje":"pok"; var ptxt=da<0?"Atrasado "+Math.abs(da)+"d":da===0?"Hoje":da+"d"; prevEl='<span class="pbadge-prev '+pcls+'">📅 '+ptxt+'</span>'; }
+    var telW=!telOk(p.tel)?'<span class="badge b-red" style="font-size:10px">📵 Tel inválido</span>':'';
+    var obsEl=(p.obs&&p.obs!=="undefined")?'<div class="pobs">📌 '+p.obs+'</div>':'';
+
+    html+='<div class="pronto-item'+(sel?" sel":"")+'" onclick="toggleSel('+p.linha+')">'
+      +'<div class="pck'+(sel?" chk":"")+'">'+(sel?"✓":"")+'</div>'
+      +'<div class="pinfo">'
+        +'<div class="pnome">'+p.cliente+(p.usuario?' <span style="color:#aaa;font-weight:400;font-size:12px">/ '+p.usuario+'</span>':'')+'</div>'
+        +'<div class="psub">OS '+p.os+' · '+(p.vendedor||'S/ vendedor')+' · '+p.tipo+(p.dataVenda?' · '+p.dataVenda:'')+'</div>'
+        +'<div class="pbadges"><span class="badge '+tc+'">'+p.tipo+'</span>'+prevEl+telW+'</div>'
+        +obsEl
+      +'</div>'
+      +'<span class="pdias '+dcls+'">'+diasV+'d</span>'
+      +'</div>';
+  });
+  wrap.innerHTML=html;
+  atualizarBarra();
+}
+
+function toggleSel(l){ if(selecionados[l])delete selecionados[l]; else selecionados[l]=true; renderPronto(); }
+
+function selecionarTodosVisiveis(){
+  var q=document.getElementById("busca-pronto").value.toLowerCase();
+  var fp=document.getElementById("filtro-prev").value;
+  var lista=emAnd().filter(function(p){
+    var mq=!q||(p.os+p.cliente+p.vendedor+(p.obs||"")).toLowerCase().includes(q);
+    var mp=true;
+    if(fp==="atrasado")mp=p.previsao&&diasAte(p.previsao)<0;
+    else if(fp==="hoje")mp=p.previsao&&diasAte(p.previsao)===0;
+    else if(fp==="semana")mp=p.previsao&&diasAte(p.previsao)>=0&&diasAte(p.previsao)<=7;
+    return mq&&mp;
+  });
+  var todos=lista.every(function(p){return !!selecionados[p.linha];});
+  lista.forEach(function(p){ if(todos)delete selecionados[p.linha]; else selecionados[p.linha]=true; });
+  renderPronto();
+}
+function desmarcarTodos(){ selecionados={}; renderPronto(); }
+function atualizarBarra(){
+  var ns=Object.keys(selecionados).length;
+  var b=document.getElementById("barra-sel");
+  if(!ns){b.classList.add("hide");return;}
+  b.classList.remove("hide");
+  document.getElementById("barra-txt").textContent=ns===1?"1 pedido selecionado":ns+" pedidos selecionados";
+}
+function marcarSel(){
+  var linhas=Object.keys(selecionados).map(Number); if(!linhas.length)return;
+  var btn=document.getElementById("btn-marcar"); btn.disabled=true; btn.textContent="Salvando...";
+  google.script.run
+    .withSuccessHandler(function(r){
+      btn.disabled=false; btn.textContent="✅ Marcar como Pronto";
+      var al=document.getElementById("al-pronto");
+      if(r.ok){
+        al.innerHTML='<div class="al a-ok">✔ '+r.mensagem+(r.erros&&r.erros.length?' <small style="opacity:.7">'+r.erros.join(", ")+'</small>':'')+'</div>';
+        selecionados={}; carregar(); setTimeout(function(){al.innerHTML="";},5000);
+      } else { al.innerHTML='<div class="al a-err">⚠ '+r.erro+'</div>'; }
+    })
+    .withFailureHandler(function(e){ btn.disabled=false; btn.textContent="✅ Marcar como Pronto"; })
+    .marcarPronto({linhas:linhas});
+}
+
+// ===== NOVO =====
+function chkOS(){
+  var v=document.getElementById("n-os").value.trim(); var h=document.getElementById("n-os-hint");
+  if(!v){h.textContent="";return;}
+  var dup=pedidos.find(function(p){return p.os===v;});
+  if(dup){h.className="hint herr";h.textContent="⚠ OS "+v+" já existe — linha "+dup.linha+" ("+dup.cliente+")";}
+  else{h.className="hint hok";h.textContent="✓ OS disponível";}
+}
+function chkTel(){
+  var v=document.getElementById("n-tel").value.replace(/\D/g,""); var h=document.getElementById("n-tel-hint"); var el=document.getElementById("n-tel");
+  if(!v){h.textContent="";el.className="";return;}
+  if(!v.startsWith("55")){el.className="err";h.className="hint herr";h.textContent="Deve começar com 55";return;}
+  if(v.length<12){el.className="err";h.className="hint herr";h.textContent="Muito curto — "+v.length+"d (mín 12)";return;}
+  if(v.length>13){el.className="err";h.className="hint herr";h.textContent="Muito longo — "+v.length+"d (máx 13)";return;}
+  el.className="ok";h.className="hint hok";h.textContent="✓ Número válido";
+}
+function salvarNovo(){
+  var os=document.getElementById("n-os").value.trim(), cli=document.getElementById("n-cliente").value.trim(), tel=document.getElementById("n-tel").value.replace(/\D/g,"");
+  var al=document.getElementById("al-novo");
+  if(!os||!cli||!tel){al.innerHTML='<div class="al a-err">⚠ OS, cliente e telefone são obrigatórios.</div>';return;}
+  if(!telOk(tel)){al.innerHTML='<div class="al a-err">⚠ Número inválido. Corrija antes de salvar.</div>';return;}
+  var btn=document.getElementById("btn-salvar"); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Salvando...';
+  function iso2br(s){if(!s)return"";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0];}
+  google.script.run
+    .withSuccessHandler(function(r){
+      btn.disabled=false; btn.innerHTML='💾 Salvar pedido';
+      if(r.ok){al.innerHTML='<div class="al a-ok">✔ '+r.mensagem+'</div>';carregar();setTimeout(limparNovo,3000);}
+      else{al.innerHTML='<div class="al a-err">⚠ '+r.erro+'</div>';}
+    })
+    .withFailureHandler(function(e){btn.disabled=false;btn.innerHTML='💾 Salvar pedido';al.innerHTML='<div class="al a-err">⚠ '+e.message+'</div>';})
+    .salvarPedido({os:os,cliente:cli,usuario:document.getElementById("n-usuario").value.trim(),
+      vendedor:document.getElementById("n-vendedor").value.trim(),tipo:document.getElementById("n-tipo").value,
+      tel:tel,status:document.getElementById("n-status").value,
+      dataVenda:iso2br(document.getElementById("n-datavenda").value),
+      previsao:iso2br(document.getElementById("n-previsao").value),
+      obs:document.getElementById("n-obs").value.trim()});
+}
+function limparNovo(){
+  ["n-os","n-cliente","n-usuario","n-vendedor","n-tel","n-obs"].forEach(function(id){var e=document.getElementById(id);if(e){e.value="";e.className="";}});
+  document.getElementById("n-status").selectedIndex=0; document.getElementById("n-tipo").selectedIndex=0;
+  document.getElementById("n-datavenda").value=hojeISO(); document.getElementById("n-previsao").value="";
+  document.getElementById("n-os-hint").textContent=""; document.getElementById("n-tel-hint").textContent=""; document.getElementById("al-novo").innerHTML="";
+}
+
+// ===== ENTREGA =====
+function buscarEnt(){
+  var q=document.getElementById("e-busca").value.toLowerCase().trim(); var sug=document.getElementById("e-sug");
+  document.getElementById("e-prev").style.display="none"; document.getElementById("btn-conf").disabled=true; pedidoSel=null;
+  if(!q||q.length<2){sug.innerHTML="";return;}
+  var res=pedidos.filter(function(p){return p.status==="pronto"&&p.avisado==="pronto"&&!p.entregue&&(p.cliente.toLowerCase().includes(q)||p.os.toLowerCase().includes(q));});
+  if(!res.length){sug.innerHTML='<div class="suggest-box"><div class="sug-item" style="color:#bbb;cursor:default">Nenhum pedido pronto encontrado</div></div>';return;}
+  var html='<div class="suggest-box">';
+  res.forEach(function(p){ var tc=p.tipo==="venda"?"b-blue":p.tipo==="garantia"?"b-teal":"b-gray"; html+='<div class="sug-item" onclick="selEnt('+p.linha+')"><span><strong>'+p.cliente+'</strong>'+(p.usuario?' / '+p.usuario:'')+' <span style="color:#bbb;font-size:12px">— OS '+p.os+'</span></span><span class="badge '+tc+'">'+p.tipo+'</span></div>'; });
+  sug.innerHTML=html+'</div>';
+}
+function selEnt(linha){
+  var p=pedidos.find(function(x){return x.linha===linha;}); if(!p)return;
+  pedidoSel=p; document.getElementById("e-sug").innerHTML="";
+  document.getElementById("e-busca").value=p.cliente+(p.usuario?" / "+p.usuario:"")+" — OS "+p.os;
+  document.getElementById("prev-os").textContent=p.os; document.getElementById("prev-cli").textContent=p.cliente+(p.usuario?" / "+p.usuario:"");
+  document.getElementById("prev-vend").textContent=p.vendedor; document.getElementById("prev-av").textContent=p.avisado||"—"; document.getElementById("prev-ln").textContent="Linha "+p.linha;
+  var te=document.getElementById("prev-tipo"); te.textContent=p.tipo; te.className="badge "+(p.tipo==="venda"?"b-blue":p.tipo==="garantia"?"b-teal":"b-gray");
+  document.getElementById("e-prev").style.display="block"; document.getElementById("e-func").value=p.vendedor; chkDataEnt(); document.getElementById("btn-conf").disabled=false;
+}
+function selecionarParaEntrega(l){go("entrega",2);setTimeout(function(){selEnt(l);},80);}
+function chkDataEnt(){
+  var val=document.getElementById("e-data").value; var h=document.getElementById("e-dhint");
+  if(!val){h.textContent="";return;}
+  var diff=Math.floor((new Date()-new Date(val+"T12:00:00"))/86400000);
+  if(diff<0){h.className="hint herr";h.textContent="⚠ Data futura";}
+  else if(diff>30){h.className="hint hwarn";h.textContent="⚠ Mais de 30 dias — confirme";}
+  else{h.className="hint hok";h.textContent="✓ Entregue há "+diff+" dia(s)";}
+}
+function confirmarEnt(){
+  if(!pedidoSel)return;
+  var iso=document.getElementById("e-data").value; if(!iso){document.getElementById("al-ent").innerHTML='<div class="al a-err">⚠ Informe a data.</div>';return;}
+  var p=iso.split("-"); var fmt=p[2]+"/"+p[1]+"/"+p[0];
+  var btn=document.getElementById("btn-conf"); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Salvando...';
+  google.script.run
+    .withSuccessHandler(function(r){
+      btn.disabled=false; btn.innerHTML='✔ Confirmar entrega';
+      if(r.ok){document.getElementById("al-ent").innerHTML='<div class="al a-ok">✔ Entrega registrada! '+pedidoSel.cliente+' — OS '+pedidoSel.os+' — '+fmt+'. Bot envia avaliação em 1 dia.</div>';carregar();limparEnt(true);}
+      else{document.getElementById("al-ent").innerHTML='<div class="al a-err">⚠ '+r.erro+'</div>';}
+    })
+    .withFailureHandler(function(e){btn.disabled=false;btn.innerHTML='✔ Confirmar entrega';})
+    .registrarEntrega({linha:pedidoSel.linha,data:fmt});
+}
+function limparEnt(m){
+  pedidoSel=null; document.getElementById("e-busca").value=""; document.getElementById("e-func").value="";
+  document.getElementById("e-sug").innerHTML=""; document.getElementById("e-prev").style.display="none";
+  document.getElementById("e-dhint").textContent=""; document.getElementById("btn-conf").disabled=true;
+  document.getElementById("e-data").value=hojeISO(); if(!m)document.getElementById("al-ent").innerHTML="";
+}
+function renderAguardando(){
+  var lista=prontos(); var wrap=document.getElementById("agu-wrap"); if(!wrap)return;
+  if(!lista.length){wrap.innerHTML='<div class="empty">Nenhum pedido aguardando retirada.</div>';return;}
+  var html='<div class="tbl"><div class="tr th" style="grid-template-columns:65px 1fr 70px 90px 75px 50px"><span>OS</span><span>Cliente</span><span>Tipo</span><span>Aviso</span><span>Dias</span><span></span></div>';
+  lista.forEach(function(p){
+    var dias=diasDesde(p.dataVenda);if(dias<0)dias=0;
+    var dc=dias>14?"b-red":dias>7?"b-amber":"b-blue";
+    var tc=p.tipo==="venda"?"b-blue":p.tipo==="garantia"?"b-teal":"b-gray";
+    html+='<div class="tr" style="grid-template-columns:65px 1fr 70px 90px 75px 50px"><span style="font-weight:700">'+p.os+'</span><span>'+p.cliente+(p.usuario?'<span style="color:#bbb;font-size:11px"> / '+p.usuario+'</span>':'')+'</span><span><span class="badge '+tc+'">'+p.tipo+'</span></span><span style="font-size:12px;color:#888">'+(p.avisado||"—")+'</span><span><span class="badge '+dc+'">'+dias+'d</span></span><span><button class="btn btn-sm btn-green" onclick="selecionarParaEntrega('+p.linha+')" title="Registrar">📦</button></span></div>';
+  });
+  wrap.innerHTML=html+'</div>';
+}
+
+// ===== LISTA =====
+function renderLista(){
+  var q=document.getElementById("busca-lista")?document.getElementById("busca-lista").value.toLowerCase():"";
+  var f=document.getElementById("filtro-lista")?document.getElementById("filtro-lista").value:"";
+  var el=document.getElementById("lista-rows"); if(!el)return;
+  var res=pedidos.filter(function(p){
+    var mq=!q||(p.os+p.cliente+p.tel+(p.obs||"")).toLowerCase().includes(q);
+    var mf=true;
+    if(f==="andamento")mf=(!p.status||p.status==="")&&!p.entregue;
+    else if(f==="pronto")mf=p.status==="pronto"&&!p.entregue;
+    else if(f==="entregue")mf=!!p.entregue;
+    else if(f==="invalido")mf=!telOk(p.tel);
+    return mq&&mf;
+  });
+  if(!res.length){el.innerHTML='<div class="empty">Nenhum resultado.</div>';return;}
+  var html="";
+  res.forEach(function(p){
+    var st=p.entregue?'<span class="badge b-green">Entregue</span>':p.status==="pronto"?'<span class="badge b-blue">Pronto</span>':'<span class="badge b-orange">Andamento</span>';
+    var tc=p.tipo==="venda"?"b-blue":p.tipo==="garantia"?"b-teal":"b-gray"; var tok=telOk(p.tel);
+    html+='<div class="tr" style="grid-template-columns:24px 65px 1fr 70px 115px 90px 80px 1fr">'
+      +'<span>'+(p.log?'<span title="'+p.log+'" style="color:#e74c3c;cursor:help">⚠</span>':'')+'</span>'
+      +'<span style="font-weight:700">'+p.os+'</span><span>'+p.cliente+'</span>'
+      +'<span><span class="badge '+tc+'">'+p.tipo+'</span></span>'
+      +'<span style="font-size:12px;font-family:monospace;color:'+(tok?"#888":"#e74c3c")+'">'+p.tel+(tok?'':' ⚠')+'</span>'
+      +'<span>'+st+'</span><span style="font-size:12px;color:#888">'+(p.entregue||"—")+'</span>'
+      +'<span style="font-size:12px;color:#888">'+(p.obs&&p.obs!=="undefined"?'📌 '+p.obs:'')+'</span>'
+      +'</div>';
+  });
+  el.innerHTML=html;
+}
+
+// ===== ALERTAS =====
+function renderAlertas(){
+  var wrap=document.getElementById("al-content"); if(!wrap)return;
+  var html=""; var total=0;
+  var inv=pedidos.filter(function(p){return !telOk(p.tel);});
+  if(inv.length){
+    html+='<div class="sec">📵 Números inválidos ('+inv.length+')</div>';
+    inv.forEach(function(p){
+      var t=p.tel; var motivo=!t?"vazio":!t.startsWith("55")?"não começa com 55":t.length<12?"muito curto ("+t.length+"d)":"muito longo ("+t.length+"d)";
+      html+='<div class="acard av"><div class="aicon">📵</div><div style="flex:1"><div class="atitle">'+p.cliente+' — OS '+p.os+' (linha '+p.linha+')</div><div class="adesc">Telefone: <strong>'+(p.tel||"vazio")+'</strong> — '+motivo+'.<br><span style="color:#c0392b;font-weight:700">Mensagem NÃO será enviada até corrigir.</span></div><div class="aacao"><input class="iinline" id="fix-'+p.linha+'" value="'+p.tel+'" placeholder="5562991234567"><button class="btn btn-sm btn-orange" onclick="fixTel('+p.linha+',\''+p.cliente+'\')">✏ Corrigir</button><span id="fix-res-'+p.linha+'" style="font-size:12px"></span></div></div></div>';
+      total++;
+    });
+  }
+  // --- BLOCO 0: Pedidos bloqueados (pedido em dobro) ---
+  var bloqueados = pedidos.filter(function(p){ return p.bloqueado; });
+  if (bloqueados.length) {
+    html += '<div class="sec">🔒 Segundo pedido aguardando liberação (' + bloqueados.length + ')</div>';
+    bloqueados.forEach(function(p) {
+      // Extrai a OS ativa do log: "[AGUARDANDO LIBERAÇÃO] ... OS XXXXX ..."
+      var osAtiva = "";
+      var m = p.log.match(/OS\s+(\S+)\)/);
+      if (m) osAtiva = m[1];
+      html += '<div class="acard" style="background:#f3f0ff;border-color:#c5b8f5">'
+        + '<div class="aicon">🔒</div>'
+        + '<div style="flex:1">'
+          + '<div class="atitle">' + p.cliente + ' — OS ' + p.os + ' (linha ' + p.linha + ')</div>'
+          + '<div class="adesc">'
+            + 'Este é o <strong>segundo pedido</strong> do cliente. '
+            + (osAtiva ? 'A OS <strong>' + osAtiva + '</strong> ainda está ativa. ' : '')
+            + 'O bot <strong>não vai enviar</strong> até você liberar manualmente.'
+          + '</div>'
+          + '<div class="aacao">'
+            + '<button class="btn btn-sm" style="background:#7c3aed;color:#fff;border-color:#7c3aed" '
+            + 'onclick="liberarPedido(' + p.linha + ',\'' + p.cliente + '\',\'' + p.os + '\')">'
+            + '🔓 Liberar envio</button>'
+            + '<span id="lib-res-' + p.linha + '" style="font-size:12px"></span>'
+          + '</div>'
+        + '</div></div>';
+      total++;
+    });
+  }
+
+  var atras=prontos().filter(function(p){return diasDesde(p.dataVenda)>14;});
+  if(atras.length){
+    html+='<div class="sec">⏰ Prontos há mais de 14 dias sem retirar ('+atras.length+')</div>';
+    atras.forEach(function(p){
+      var dias=diasDesde(p.dataVenda);
+      html+='<div class="acard aw"><div class="aicon">⏰</div><div style="flex:1"><div class="atitle">'+p.cliente+' — OS '+p.os+'</div><div class="adesc">Criado há <strong>'+dias+' dias</strong> e ainda não retirado. Vendedor: '+(p.vendedor||"—")+'</div><div class="aacao"><button class="btn btn-sm btn-green" onclick="selecionarParaEntrega('+p.linha+')">📦 Registrar entrega</button></div></div></div>';
+      total++;
+    });
+  }
+  var posv=pedidos.filter(function(p){if(!p.entregue||p.tipo!=="venda")return false;var d=diasDesde(p.entregue);return(p.avisado==="pronto"&&d>=0&&d<2)||(p.avisado==="1 dia"&&d>=6&&d<9)||(p.avisado==="7 dias"&&d>=58&&d<63)||(p.avisado==="60 dias"&&d>=178&&d<183);});
+  if(posv.length){
+    html+='<div class="sec">💬 Pós-venda sendo enviado em breve ('+posv.length+')</div>';
+    posv.forEach(function(p){var d=diasDesde(p.entregue);var prox=p.avisado==="pronto"?"avaliação":p.avisado==="1 dia"?"7 dias":p.avisado==="7 dias"?"limpeza gratuita":"revisão anual";html+='<div class="acard ab"><div class="aicon">💬</div><div><div class="atitle">'+p.cliente+' — OS '+p.os+'</div><div class="adesc">Próxima: <strong>'+prox+'</strong> — entregue há '+d+' dias.</div></div></div>';});
+  }
+  if(!total&&!posv.length){html='<div style="text-align:center;padding:40px"><div style="font-size:38px;margin-bottom:12px">✅</div><div style="font-size:16px;font-weight:700;color:#444">Tudo certo!</div><div style="font-size:13px;color:#aaa;margin-top:6px">Nenhum alerta pendente.</div></div>';}
+  wrap.innerHTML=html;
+}
+function fixTel(linha,cliente){
+  var inp=document.getElementById("fix-"+linha); var res=document.getElementById("fix-res-"+linha);
+  var tel=inp.value.replace(/\D/g,"");
+  if(!tel.startsWith("55")||tel.length<12||tel.length>13){res.style.color="#e74c3c";res.textContent="⚠ Ainda inválido";return;}
+  res.textContent="Salvando...";
+  google.script.run
+    .withSuccessHandler(function(r){if(r.ok){res.style.color="#27ae60";res.textContent="✔ Salvo!";carregar();}else{res.style.color="#e74c3c";res.textContent="⚠ "+r.erro;}})
+    .withFailureHandler(function(e){res.textContent="Erro";})
+    .corrigirTelefone({linha:linha,tel:tel,cliente:cliente});
+}
+
+// ===== HISTÓRICO =====
+function atualizarResumoHist(){
+  var total=historico.length;
+  var env=historico.filter(function(r){return r.status==="ENVIADO";}).length;
+  var err=historico.filter(function(r){return r.status==="ERRO";}).length;
+  document.getElementById("h-total").textContent=total;
+  document.getElementById("h-env").textContent=env;
+  document.getElementById("h-err").textContent=err;
+}
+function renderHist(){
+  var q=(document.getElementById("busca-hist").value||"").toLowerCase();
+  var f=document.getElementById("filtro-hist").value;
+  var el=document.getElementById("hist-rows");
+  var res=historico.filter(function(r){
+    var mq=!q||(r.os+r.cliente+r.tipoMsg).toLowerCase().includes(q);
+    var mf=true;
+    if(f==="ENVIADO")mf=r.status==="ENVIADO";
+    else if(f==="ERRO")mf=r.status==="ERRO";
+    else if(f==="pronto")mf=r.tipoMsg.toLowerCase().includes("pronto");
+    else if(f==="avaliacao")mf=r.tipoMsg.toLowerCase().includes("avalia");
+    else if(f==="pos")mf=r.tipoMsg.toLowerCase().includes("pós");
+    return mq&&mf;
+  });
+  if(!res.length){el.innerHTML='<div class="empty">Nenhum registro encontrado.</div>';return;}
+  var html="";
+  res.forEach(function(r){
+    var stEl=r.status==="ENVIADO"?'<span class="status-env">✔ Enviado</span>':'<span class="status-err">✘ Erro</span>';
+    var erroEl=r.erro?'<div style="font-size:11px;color:#e74c3c;margin-top:2px">'+r.erro+'</div>':'';
+    html+='<div class="hist-row" style="grid-template-columns:130px 65px 1fr 1fr 80px">'
+      +'<span style="font-size:12px;color:#888">'+r.dataHora+'</span>'
+      +'<span style="font-weight:700">'+r.os+'</span>'
+      +'<span>'+r.cliente+'</span>'
+      +'<span><span class="tipo-msg">'+r.tipoMsg+'</span>'+erroEl+'</span>'
+      +'<span>'+stEl+'</span>'
+      +'</div>';
+  });
+  el.innerHTML=html;
+}
+
+// ===== NAVEGAÇÃO =====
+function go(tab,idx){
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".tab")[idx].classList.add("active");
+  document.getElementById("pnovo").style.display     =tab==="novo"     ?"block":"none";
+  document.getElementById("ppronto").style.display   =tab==="pronto"   ?"block":"none";
+  document.getElementById("pentrega").style.display  =tab==="entrega"  ?"block":"none";
+  document.getElementById("plista").style.display    =tab==="lista"    ?"block":"none";
+  document.getElementById("palertas").style.display  =tab==="alertas"  ?"block":"none";
+  document.getElementById("phistorico").style.display=tab==="historico"?"block":"none";
+  if(tab==="entrega")renderAguardando();
+  if(tab==="lista")renderLista();
+  if(tab==="alertas")renderAlertas();
+  if(tab==="historico"&&!historico.length)carregarHistorico();
+}
+function erroG(msg){document.querySelector(".container").insertAdjacentHTML("afterbegin",'<div class="al a-err" style="margin-bottom:14px">⚠ '+msg+'</div>');}
+</script>
+</body>
+</html>
